@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The commit message is public too, and pre-commit never sees it.
+exec "$(git rev-parse --show-toplevel)/scripts/check-sanitized.sh" --file "$1"

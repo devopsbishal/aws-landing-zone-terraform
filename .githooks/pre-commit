@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Every commit goes through the sanitization check. Enable once per clone:
+#   git config core.hooksPath .githooks
+root="$(git rev-parse --show-toplevel)"
+
+# Commit metadata is public too: refuse an author identity that matches the private denylist.
+denylist="$root/personal/denylist.txt"
+if [ -f "$denylist" ] && git var GIT_AUTHOR_IDENT | grep -qiEf <(grep -vE '^[[:space:]]*(#|$)' "$denylist"); then
+  echo "BLOCKED: author identity matches personal/denylist.txt. Set a repo-local user.name / user.email." >&2
+  exit 1
+fi
+exec "$root/scripts/check-sanitized.sh" --staged
