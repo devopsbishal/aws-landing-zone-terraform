@@ -1,0 +1,53 @@
+# Terraform working dirs and state
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# .terraform.lock.hcl IS committed for root configurations under accounts/ — it pins
+# provider hashes so every operator and every CI run resolves identical versions.
+# Do not add those here.
+#
+# Under modules/ it is inert. Terraform consults only the ROOT module's lock file, so a
+# lock file inside a shared module reads like a provider pin and pins nothing — worse
+# than absent, because it invites trust it cannot honour. Those are ignored:
+modules/**/.terraform.lock.hcl
+
+# backend.hcl IS committed on purpose, with placeholder values: it documents the shape of
+# the backend. The real bucket/key/region live in backend.local.hcl, which is ignored:
+#   terraform init -backend-config=backend.local.hcl
+*.local.hcl
+
+# tfvars ARE committed, with placeholder values — they are environment definitions, not
+# secrets. Real account IDs, emails and domains go in *.local.tfvars (-var-file).
+# Secrets belong in Secrets Manager / SSM SecureString, never in a file.
+# These patterns are the guard rail for local-only values:
+*.local.tfvars
+*secret*.tfvars
+*.auto.tfvars
+
+# Override files are local-only by design
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config that can hold credentials
+.terraformrc
+terraform.rc
+
+# Claude Code: settings.json is committed (the guardrails are part of the repo);
+# settings.local.json names private local paths.
+.claude/settings.local.json
+
+# Scan output
+checkov-report.*
+trivy-report.*
+
+# macOS
+.DS_Store
+
+
+personal/
